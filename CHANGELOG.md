@@ -4,6 +4,15 @@ All notable changes to the reusable workflows. Tags follow `v<MAJOR>`.
 
 ## Unreleased
 
+- `ci-node`, `ci-python`, `ci-go`: the Postgres service publishes its container port only, so Docker
+  picks a free host port, and `DATABASE_URL` carries that port (`job.services.postgres.ports['5432']`).
+  The service was fixed to host port 5432, which fails the second job to start on a shared self-hosted
+  VM: trailtold already runs `ci-python` with Postgres on mini-linux, and no `ci-node` caller could move
+  its database tests there. `ci-dotnet` has worked this way since certavoice and fairsquare moved. With
+  `run-postgres` off the variable is the same string as before. A suite that hard-codes `localhost:5432`
+  instead of reading `DATABASE_URL` would stop finding the service; the two callers that turn Postgres
+  on (Kairis, trailtold) were run against this change before the tag moved. `ci-astro` is unchanged.
+
 - `secret-scan`, `ci-dotnet`, `ci-node`, `ci-python`: one rule for every PEM private-key header,
   `-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----`. The old rule named RSA, OPENSSH, EC and PGP. It
   missed the plain PKCS#8 header (App Store Connect `.p8` keys, Google service-account keys), the
