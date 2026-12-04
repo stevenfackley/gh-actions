@@ -59,8 +59,12 @@ jobs:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
           POSTGRES_DB: test_db
+        # Container port only: Docker picks a free host port, so this job can run on a shared
+        # self-hosted VM (mini-linux) beside other jobs that start Postgres. A fixed 5432 failed
+        # the second one with "driver failed programming external connectivity". The Test step's
+        # DATABASE_URL carries the port.
         ports:
-          - 5432:5432
+          - 5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -90,7 +94,9 @@ jobs:
       - name: Test
         run: go test ${{ inputs.test-args }}
         env:
-          DATABASE_URL: "postgresql://test:test@localhost:5432/test_db"
+          # The host port Docker chose for the service. 5432 when run-postgres is off, so a caller
+          # with no database gets the same string as before.
+          DATABASE_URL: "postgresql://test:test@localhost:${{ job.services.postgres.ports['5432'] || '5432' }}/test_db"
 
       - name: govulncheck
         if: inputs.govulncheck
