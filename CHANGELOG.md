@@ -4,6 +4,14 @@ All notable changes to the reusable workflows. Tags follow `v<MAJOR>`.
 
 ## Unreleased
 
+- `ci-dotnet`: three opt-out inputs, all boolean, `required: false`, default `true`, so existing callers
+  see no change (backwards-compatible, stays under `v1`). `coverage: false` drops
+  `--collect:"XPlat Code Coverage"` from the Test step and skips `Upload coverage`. `format-check: false`
+  skips the non-blocking `Format (verify)` step. `enabled: false` skips all four jobs through their own
+  job-level `if:` (`aot-publish` keeps `inputs.aot-rid != ''` alongside it), so each reports as skipped
+  under its usual check name, which satisfies required status checks. Callers only get these once `v1`
+  is moved to include this change.
+
 - `ci-node`, `ci-python`, `ci-go`: the Postgres service publishes its container port only, so Docker
   picks a free host port, and `DATABASE_URL` carries that port (`job.services.postgres.ports['5432']`).
   The service was fixed to host port 5432, which fails the second job to start on a shared self-hosted
