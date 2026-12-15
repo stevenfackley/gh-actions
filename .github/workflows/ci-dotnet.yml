@@ -66,6 +66,11 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
   DOTNET_NOLOGO: "true"
+  # No MSBuild worker nodes left behind for a later build to reuse. On a self-hosted box every runner is
+  # the same user, so one job's build can attach to nodes another job started; when that job ends, the
+  # runner kills its processes and the build dies with MSB4166 "Child node exited prematurely"
+  # (fairsquare, 2026-12-01 and 2026-12-15). Nodes still run in parallel within a build.
+  MSBUILDDISABLENODEREUSE: "1"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:

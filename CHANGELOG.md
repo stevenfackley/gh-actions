@@ -4,6 +4,12 @@ All notable changes to the reusable workflows. Tags follow `v<MAJOR>`.
 
 ## Unreleased
 
+- `ci-dotnet`: `MSBUILDDISABLENODEREUSE=1` for every job. MSBuild keeps worker nodes alive after a build
+  for the next one to reuse, and on a self-hosted box all runners are one user, so a build could attach
+  to nodes another repo's job had started; when that job ended the runner killed them and the build
+  failed with MSB4166 "Child node exited prematurely" (fairsquare, 2026-12-01 and 2026-12-15). Builds
+  still use parallel nodes; only reuse across builds stops.
+
 - `ci-dotnet`: three opt-out inputs, all boolean, `required: false`, default `true`, so existing callers
   see no change (backwards-compatible, stays under `v1`). `coverage: false` drops
   `--collect:"XPlat Code Coverage"` from the Test step and skips `Upload coverage`. `format-check: false`
