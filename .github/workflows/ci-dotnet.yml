@@ -46,6 +46,21 @@ on:
         required: false
         type: string
         default: ""
+      coverage:
+        description: Collect code coverage (XPlat Code Coverage) and upload it when the job fails. Set false to skip both.
+        required: false
+        type: boolean
+        default: true
+      format-check:
+        description: Run the non-blocking `dotnet format --verify-no-changes` step. Set false to skip it.
+        required: false
+        type: boolean
+        default: true
+      enabled:
+        description: Set false to skip every job in this workflow (each reports as skipped, which satisfies required checks).
+        required: false
+        type: boolean
+        default: true
 
 env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
@@ -55,6 +70,7 @@ env:
 
 jobs:
   resolve-solution:
+    if: inputs.enabled
     runs-on: ${{ inputs.runs-on }}
     outputs:
       solution: ${{ steps.find.outputs.solution }}
@@ -77,6 +93,7 @@ jobs:
     name: Build & Test
     runs-on: ${{ inputs.runs-on }}
     needs: resolve-solution
+    if: inputs.enabled
     services:
       postgres:
         image: ${{ inputs.run-postgres && inputs.postgres-image || '' }}
@@ -117,6 +134,7 @@ jobs:
           dotnet restore "${{ needs.resolve-solution.outputs.solution }}" "${RESTORE_ARGS[@]}"
 
       - name: Format (verify)
+        if: inputs.format-check
         continue-on-error: true
         run: dotnet format ${{ needs.resolve-solution.outputs.solution }} --verify-no-changes --no-restore
 
@@ -130,7 +148,11 @@ jobs:
           fi
 
       - name: Test
-        run: dotnet test ${{ needs.resolve-solution.outputs.solution }} --no-build -c Release --logger "trx;LogFileName=test-results.trx" --collect:"XPlat Code Coverage"
+        shell: bash
+        run: |
+          COVERAGE_ARGS=()
+          [ "${{ inputs.coverage }}" = "true" ] && COVERAGE_ARGS+=(--collect:"XPlat Code Coverage")
+          dotnet test ${{ needs.resolve-solution.outputs.solution }} --no-build -c Release --logger "trx;LogFileName=test-results.trx" "${COVERAGE_ARGS[@]}"
         env:
           # The host port Docker chose for the service; empty when run-postgres is off, so a
           # fixture that falls back to Testcontainers on an unset/blank value keeps doing so.
@@ -146,7 +168,7 @@ jobs:
           retention-days: 7
 
       - name: Upload coverage
-        if: failure()
+        if: failure() && inputs.coverage
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
@@ -158,6 +180,7 @@ jobs:
     name: Dependency & Telemetry Audit
     runs-on: ${{ inputs.runs-on }}
     needs: [resolve-solution, build-test]
+    if: inputs.enabled
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -233,7 +256,7 @@ jobs:
     name: Native AOT Publish (${{ inputs.aot-rid }})
     runs-on: ${{ inputs.runs-on }}
     needs: [resolve-solution, build-test]
-    if: inputs.aot-rid != ''
+    if: inputs.enabled && inputs.aot-rid != ''
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7

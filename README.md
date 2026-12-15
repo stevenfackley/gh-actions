@@ -46,6 +46,21 @@ jobs:
     secrets: inherit
 ```
 
+## ci-dotnet opt-out inputs
+
+`ci-dotnet` takes three boolean inputs, all `required: false` and all defaulting to `true`, so a caller
+that passes none of them behaves as before:
+
+- `coverage`: `false` runs the Test step without `--collect:"XPlat Code Coverage"` and skips the
+  `Upload coverage` step. The trx logger and the `ConnectionStrings__PostgreSQL` env are unchanged.
+- `format-check`: `false` skips the `Format (verify)` step (it is `continue-on-error`, so its result is
+  never a gate).
+- `enabled`: `false` skips every job (`resolve-solution`, `build-test`, `dependency-audit`,
+  `aot-publish`) through each job's own `if:`. Each still reports its usual check name
+  (`<caller job> / Build & Test` and so on) as skipped, which satisfies a required status check. Use it
+  from a caller whose changes touch no .NET files; don't put the `if:` on the caller job itself, which
+  would leave the nested required names pending.
+
 ## ci-node cache input
 
 `ci-node` takes `cache-save` (boolean, default `false`). Default is restore-only package-manager caching
