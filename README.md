@@ -6,10 +6,12 @@ Shared CI/CD for `stevenfackley/*` repos. Pin to `@v1`. Breaking changes → `@v
 
 | File | Purpose | Source of truth |
 |------|---------|-----------------|
-| `.github/workflows/ci-dotnet.yml` | .NET 10 build + test + AOT + deps audit + telemetry scan | StackAlchemist + axon-main |
+| `.github/workflows/ci-dotnet.yml` | .NET build + test + AOT + deps audit + telemetry scan (SDK from the caller's `global.json`) | StackAlchemist + axon-main |
 | `.github/workflows/ci-python.yml` | Python 3.11 lint + pytest with optional Postgres | undertow-engine |
 | `.github/workflows/ci-node.yml` | Node 22 lint + typecheck + vitest + docker build | steveackleyorg |
 | `.github/workflows/ci-astro.yml` | Astro 6 + Postgres 16 + Playwright E2E | steveackleyorg |
+| `.github/workflows/ci-go.yml` | Go 1.25 gofmt + vet + test + govulncheck, optional Postgres | ClusterOrbit |
+| `.github/workflows/ci-gradle.yml` | Android unit tests + lint + detekt + release AAB smoke build (JDK 17) | GhostCrab |
 | `.github/workflows/deploy-ec2-ssh.yml` | EC2 via SSH + docker compose + health check | steveackleyorg |
 | `.github/workflows/secret-scan.yml` | grep for telemetry SDKs + AWS keys + PEM | axon-main |
 | `.github/workflows/tracker-guard.yml` | Cookie-setting tracker gate — keeps public sites banner-free | fleet cookie audit 2026-08-05 |
@@ -107,12 +109,12 @@ services:
 ```
 
 **The host port is not 5432.** `ci-dotnet`, `ci-go`, `ci-node` and `ci-python` publish the
-container port alone, so Docker picks a free host port and two jobs on one self-hosted VM
-(mini-linux) never fight over 5432. The workflow puts the port in the connection string it hands
-the test step (`DATABASE_URL`, or `ConnectionStrings__PostgreSQL` in `ci-dotnet`), read from
-`job.services.postgres.ports['5432']`. A test suite must take its database from that variable; one
-that hard-codes `localhost:5432` will not find the service. `ci-astro` still publishes a fixed
-`5432` and a fixed app port, so its E2E job belongs on a hosted runner.
+container port alone, so Docker picks a free host port and two jobs on one self-hosted box (the
+OptiPlex's Linux runners share one Docker daemon) never fight over 5432. The workflow puts the port
+in the connection string it hands the test step (`DATABASE_URL`, or `ConnectionStrings__PostgreSQL`
+in `ci-dotnet`), read from `job.services.postgres.ports['5432']`. A test suite must take its database
+from that variable; one that hard-codes `localhost:5432` will not find the service. `ci-astro`
+still publishes a fixed `5432` and a fixed app port, so its E2E job belongs on a hosted runner.
 
 Per-workflow variance (intentional — must match each workflow's injected
 connection string, so do **not** blindly unify):
@@ -150,7 +152,9 @@ instead of tuning each `--health-cmd`:
 
 ## Versioning
 
-- `@v1` — initial extraction. Stable.
+- `@v1` — the tag every caller pins. It is moved by hand (a forced push of the `v1` tag to a `main`
+  commit) after a change merges, so a merge to `main` reaches no caller until `v1` moves, and a move
+  changes what every caller runs on its next run.
 - `@main` — tracks latest; use only for development.
 - `@v2+` — breaking input/output changes. Repos opt in individually.
 
