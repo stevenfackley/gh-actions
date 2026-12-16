@@ -14,8 +14,9 @@ Dated, newest first. A dependency major gets an entry here; what a change does t
   public registry, so it does not apply. The move of the action's internals to ESM changes no input,
   output or behaviour. v7.1.0 and v7.2.0 add inputs and fixes only.
 - v6 and v7 both declare `runs.using: node24`, so the runner floor stays v2.327.1. The self-hosted
-  runners (the OptiPlex for Linux, the Mac mini for macOS) already run v7 through `ci-node` and
-  `ci-astro`, which moved to it in #22 (2026-07-20).
+  runners are above it: in trailtold run 49579577278 (2026-12-15) the OptiPlex ran 2.339.0 and the
+  Mac mini 2.338.2, and the OptiPlex job ran `setup-node@v7` through `ci-node@v1`. `ci-node` and
+  `ci-astro` have used v7 since #22 (2026-07-20).
 - No caller: `gh search code r2-upload --owner stevenfackley` and a scan of every local checkout's
   `.github/` (509 YAML files) on 2026-12-16 found no workflow that uses the action.
 - This repo's CI does not exercise it: actionlint reads `.github/workflows/` only, and no workflow here

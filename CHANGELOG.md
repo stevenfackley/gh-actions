@@ -93,7 +93,7 @@ Every entry in this section has reached callers; the tag's latest move put `v1` 
   in #30, so a private repo that routed its tests to a self-hosted runner still paid for hosted
   minutes on every docker validation. Consumers that pass no `runs-on` are unaffected.
 
-## v1 — 2026-06-30 (#16)
+## 2026-06-30 (#16; in `v1`)
 
 ### Added
 - `wait-for-postgres` composite action: blocks until Postgres accepts

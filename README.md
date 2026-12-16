@@ -111,10 +111,10 @@ services:
 **The host port is not 5432.** `ci-dotnet`, `ci-go`, `ci-node` and `ci-python` publish the
 container port alone, so Docker picks a free host port and two jobs on one self-hosted box (the
 OptiPlex's Linux runners share one Docker daemon) never fight over 5432. The workflow puts the port
-in the connection string it hands the test step (`DATABASE_URL`, or `ConnectionStrings__PostgreSQL` in `ci-dotnet`), read from
-`job.services.postgres.ports['5432']`. A test suite must take its database from that variable; one
-that hard-codes `localhost:5432` will not find the service. `ci-astro` still publishes a fixed
-`5432` and a fixed app port, so its E2E job belongs on a hosted runner.
+in the connection string it hands the test step (`DATABASE_URL`, or `ConnectionStrings__PostgreSQL`
+in `ci-dotnet`), read from `job.services.postgres.ports['5432']`. A test suite must take its database
+from that variable; one that hard-codes `localhost:5432` will not find the service. `ci-astro`
+still publishes a fixed `5432` and a fixed app port, so its E2E job belongs on a hosted runner.
 
 Per-workflow variance (intentional — must match each workflow's injected
 connection string, so do **not** blindly unify):
