@@ -1,8 +1,18 @@
 # Changelog
 
-All notable changes to the reusable workflows. Tags follow `v<MAJOR>`.
+All notable changes to the reusable workflows. Tags follow `v<MAJOR>`. `v1` is moved by hand after a
+change merges to `main`; "Unreleased" is what `main` has and the `v1` tag does not yet.
 
 ## Unreleased
+
+- `r2-upload`: `actions/setup-node@v6` -> `@v7` (#47), the major `ci-node` and `ci-astro` have used since
+  #22. v7's one breaking change (no dummy `NODE_AUTH_TOKEN` when `registry-url` is set) does not reach
+  this action, which passes `node-version` only, and v7 still runs on `node24`, so the runner floor
+  (v2.327.1) is unchanged. No workflow in the fleet calls `r2-upload` yet. See `DECISIONS.md`.
+
+## v1 at `0191850` (#50; checked 2026-12-16)
+
+Every entry in this section has reached callers; the tag's latest move put `v1` on `0191850`.
 
 - `ci-dotnet`: `MSBUILDDISABLENODEREUSE=1` for every job. MSBuild keeps worker nodes alive after a build
   for the next one to reuse, and on a self-hosted box all runners are one user, so a build could attach
@@ -15,8 +25,7 @@ All notable changes to the reusable workflows. Tags follow `v<MAJOR>`.
   `--collect:"XPlat Code Coverage"` from the Test step and skips `Upload coverage`. `format-check: false`
   skips the non-blocking `Format (verify)` step. `enabled: false` skips all four jobs through their own
   job-level `if:` (`aot-publish` keeps `inputs.aot-rid != ''` alongside it), so each reports as skipped
-  under its usual check name, which satisfies required status checks. Callers only get these once `v1`
-  is moved to include this change.
+  under its usual check name, which satisfies required status checks.
 
 - `ci-node`, `ci-python`, `ci-go`: the Postgres service publishes its container port only, so Docker
   picks a free host port, and `DATABASE_URL` carries that port (`job.services.postgres.ports['5432']`).
@@ -67,8 +76,8 @@ All notable changes to the reusable workflows. Tags follow `v<MAJOR>`.
 
 - `deploy-k3s-helm`: removed. Its only consumer, p1-opshub, stopped deploying to K3s when that
   cluster was decommissioned (2026-08-15; Proxmox + K3s in storage since 2026-07-05). No workflow in
-  any `stevenfackley/*` repo references it (`gh search code` + every local checkout). `v1` is not
-  moved by this change; the tag keeps pointing at a commit that still carries the file.
+  any `stevenfackley/*` repo references it (`gh search code` + every local checkout). It left `v1`
+  at the tag's next move.
 
 - `secret-scan`: the secret-shape scan was a no-op. It passed `inputs.paths` before `--`, so git read
   them as revisions (`fatal: unable to resolve revision`) and `2>/dev/null || true` swallowed the
@@ -84,7 +93,7 @@ All notable changes to the reusable workflows. Tags follow `v<MAJOR>`.
   in #30, so a private repo that routed its tests to a self-hosted runner still paid for hosted
   minutes on every docker validation. Consumers that pass no `runs-on` are unaffected.
 
-## [Unreleased]
+## v1 — 2026-06-30 (#16)
 
 ### Added
 - `wait-for-postgres` composite action: blocks until Postgres accepts
